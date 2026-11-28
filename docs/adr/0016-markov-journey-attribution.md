@@ -23,7 +23,8 @@ pluggable contract (ADR 0002). States come from the 14-day journey window
 - Outputs: removal effect and credit per **state** (journey insight: which steps
   matter) and per **channel** (all its states removed: benchmark), the channel
   credit with 95% intervals from 100 multinomial resamples of journeys.
-- Baselines: first touch, last touch, and `ga4_last_click_proxy` (last non-direct
+- Baselines: first touch, last touch, and `ga4_last_click_proxy` (renamed and
+  extended in ADR 0023; last non-direct
   click, as GA4's cross-channel last click).
 - Only journeys with a fully observed label (train + test splits, not excluded).
 - `ChannelCreditSchema` (`model, channel, conversions_credit, revenue_credit`)

@@ -63,8 +63,23 @@ def test_benchmark_follows_the_contract(cfg, tp):
         "markov",
         "first_touch",
         "last_touch",
-        "ga4_last_click_proxy",
+        "paid_organic_last_click",
+        "google_paid_last_click",
     }
+
+
+def test_google_paid_rule_credits_the_google_ads_click(cfg, tp):
+    # u2: Paid Search (google / cpc) -> Referral -> Organic Search, converted
+    paths = attribution.build_paths(tp, cfg).set_index("user_pseudo_id")
+    assert paths.loc["u2", "google_paid"] == [True, False, False]
+    _, markov, _ = attribution.markov_attribution(paths.reset_index(), 20, 0)
+    table = attribution.channel_benchmark(paths.reset_index(), markov)
+    google = table[table["model"] == "google_paid_last_click"]
+    organic = table[table["model"] == "paid_organic_last_click"]
+    assert (
+        google.loc[google["channel"] == "Paid Search", "conversions_credit"].sum() >= 1
+    )
+    assert google["conversions_credit"].sum() == organic["conversions_credit"].sum()
 
 
 def test_contract_rejects_unknown_channel_and_duplicates():

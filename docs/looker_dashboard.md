@@ -39,8 +39,8 @@ well inside the free tier and the cost guards (ADR 0003).
 
 | Chart | Setup |
 |---|---|
-| Credit by model (grouped bar) | Dimension `channel`, breakdown `model`, metric `conversions_credit` (SUM). Markov vs first / last touch vs GA4 proxy |
-| Markov vs GA4 proxy (table) | Filter `model = markov`; dimension `channel`; metrics `conversions_share`, `diff_vs_ga4_proxy`. Conditional formatting: green > 0, red < 0 |
+| Credit by model (bar) | Markov vs one GA4 model chosen with a "Compare with" parameter (Data-driven, Paid and organic last click, Google paid channels last click); metric `conversions_share`. Official GA4 rows when the adapter loaded them, else recomputed (ADR 0023) |
+| Markov vs GA4 proxy (table) | Filter `model = markov`; dimension `channel`; metrics `conversions_share`, `share_diff_vs_last_click`. Conditional formatting: green > 0, red < 0 |
 | Closing vs assist (stacked bar) | `rpt_journey_states`: dimension `channel`, breakdown `role`, metric `conversions_credit` |
 | Top assist steps (table) | Filter `role = assist`; dimension `state`; metrics `removal_effect`, `visits`; sort by `removal_effect` desc, 10 rows |
 | Note (text box) | *"Attribution is correlational; validate decisions with experiments. Credit after Jan 21 is affected by the tracking change."* |

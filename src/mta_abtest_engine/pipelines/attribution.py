@@ -5,7 +5,8 @@
 Uses the same 14-day journey window as the propensity model (ADR 0009) and only
 journeys whose label is fully observed. Outputs:
 - reports/attribution_states.csv: removal effect and credit per channel:stage.
-- reports/attribution_channels.csv: channel credit per model (benchmark contract).
+- reports/attribution_channels.csv: channel credit per model (benchmark contract):
+  markov, classic heuristics and the GA4 last-click rules recomputed (ADR 0023).
 """
 
 from __future__ import annotations
@@ -14,7 +15,7 @@ import numpy as np
 import pandas as pd
 from loguru import logger
 
-from ..attribution.heuristics import heuristic_credits
+from ..attribution.heuristics import RULES, heuristic_credits, is_google_paid
 from ..attribution.markov import (
     PathCounts,
     channel_groups,
@@ -45,9 +46,16 @@ def build_paths(touchpoints: pd.DataFrame, cfg: ProjectConfig) -> pd.DataFrame:
     stage = windowed["funnel_stage_pre_purchase"].where(
         ~windowed["is_conversion_touch"], CLOSING
     )
-    windowed = windowed.assign(state=windowed["channel_group"] + ":" + stage)
+    windowed = windowed.assign(
+        state=windowed["channel_group"] + ":" + stage,
+        google_paid=is_google_paid(
+            windowed["session_source"], windowed["session_medium"]
+        ),
+    )
     paths = windowed.groupby("user_pseudo_id").agg(
-        states=("state", tuple), channels=("channel_group", list)
+        states=("state", tuple),
+        channels=("channel_group", list),
+        google_paid=("google_paid", list),
     )
     labels = journeys.set_index("user_pseudo_id")[["converted", "revenue_usd"]]
     return paths.join(labels, how="inner").reset_index()
@@ -110,13 +118,7 @@ def markov_attribution(
 
 def channel_benchmark(paths: pd.DataFrame, markov: pd.DataFrame) -> pd.DataFrame:
     """All models in the benchmark contract (one row per model and channel)."""
-    rules = [
-        heuristic_credits(paths, "first_touch"),
-        heuristic_credits(paths, "last_touch"),
-        heuristic_credits(paths, "last_non_direct").assign(
-            model="ga4_last_click_proxy"
-        ),
-    ]
+    rules = [heuristic_credits(paths, rule) for rule in RULES]
     table = pd.concat([markov, *rules], ignore_index=True)
     return ChannelCreditSchema.validate(table, lazy=True)
 

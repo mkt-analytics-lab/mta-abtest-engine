@@ -20,10 +20,17 @@ models:
       - name: step_sessions
         data_tests: [not_null]
   - name: rpt_channel_credit
-    description: Channel credit and share per model, difference vs GA4 proxy.
+    description: >
+      Channel credit and share per model with label and source, plus the
+      difference vs last click (official GA4 when loaded, else recomputed).
     columns:
       - name: model
         data_tests: [not_null]
+      - name: model_source
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [ours, ga4_official, ga4_recomputed, heuristic]
   - name: rpt_journey_states
     description: Markov states with channel, stage and role (closing / assist).
     columns:
