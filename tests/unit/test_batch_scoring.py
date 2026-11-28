@@ -117,7 +117,7 @@ def test_run_scoring_writes_one_partition_per_day(tmp_path, monkeypatch, tp):
 def test_publish_attribution_replaces_report_tables(tmp_path):
     cfg = load_config(Path("configs/config.yaml"))
     cfg.attribution.report_dir = tmp_path
-    for name in ("attribution_states", "attribution_channels"):
+    for name in ("attribution_states", "attribution_channels", "attribution_summary"):
         pd.DataFrame({"a": [1]}).to_csv(tmp_path / f"{name}.csv", index=False)
     client = FakeClient()
     written = batch.publish_attribution(
@@ -126,6 +126,7 @@ def test_publish_attribution_replaces_report_tables(tmp_path):
     assert written == [
         "proj.mta_results.attribution_states",
         "proj.mta_results.attribution_channels",
+        "proj.mta_results.attribution_summary",
     ]
     assert all(c.write_disposition == "WRITE_TRUNCATE" for _, _, c in client.loads)
 

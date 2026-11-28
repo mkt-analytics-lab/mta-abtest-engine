@@ -105,3 +105,7 @@ def test_run_writes_reports_and_logs(tmp_path, cfg, tp):
     attribution.run(cfg, settings)
     assert (tmp_path / "attribution_states.csv").exists()
     assert (tmp_path / "attribution_channels.csv").exists()
+    summary = pd.read_csv(tmp_path / "attribution_summary.csv")
+    assert len(summary) == 1
+    assert summary.loc[0, "conversions"] <= summary.loc[0, "journeys"]
+    assert summary.loc[0, "first_journey_start"] <= summary.loc[0, "last_journey_start"]

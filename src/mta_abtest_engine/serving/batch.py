@@ -141,7 +141,7 @@ def publish_attribution(
         client, settings.gcp_project_id, s.results_dataset, cfg.bigquery.location
     )
     written = []
-    for name in ("attribution_states", "attribution_channels"):
+    for name in ("attribution_states", "attribution_channels", "attribution_summary"):
         df = pd.read_csv(cfg.attribution.report_dir / f"{name}.csv")
         table = f"{settings.gcp_project_id}.{s.results_dataset}.{name}"
         written.append(write_table(client, df, table))

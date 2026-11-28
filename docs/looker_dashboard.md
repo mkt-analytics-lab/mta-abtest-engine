@@ -43,6 +43,7 @@ well inside the free tier and the cost guards (ADR 0003).
 | Markov vs GA4 proxy (table) | Filter `model = markov`; dimension `channel`; metrics `conversions_share`, `share_diff_vs_last_click`. Conditional formatting: green > 0, red < 0 |
 | Closing vs assist (stacked bar) | `rpt_journey_states`: dimension `channel`, breakdown `role`, metric `role_share` (SUM, percent). Not `conversions_credit`: state credits do not add up to channel credits |
 | Top assist steps (table) | Filter `role = assist`; dimension `state`; metrics `removal_effect`, `visits`; sort by `removal_effect` desc, 10 rows |
+| Scorecards | `rpt_attribution_summary`: `journeys`, `conversions`; `rpt_journey_states`: assist share of credit |
 | Note (text box) | *"Attribution is correlational; validate decisions with experiments. Credit after Jan 21 is affected by the tracking change."* |
 
 ## 4. Page "Re-engagement" - `rpt_scores_daily`

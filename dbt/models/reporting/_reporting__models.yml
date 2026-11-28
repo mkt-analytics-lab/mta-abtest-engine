@@ -43,6 +43,11 @@ models:
           - accepted_values:
               arguments:
                 values: [closing, assist]
+  - name: rpt_attribution_summary
+    description: One row with the scale and period of the attribution analysis.
+    columns:
+      - name: journeys
+        data_tests: [not_null]
   - name: rpt_scores_daily
     description: Scored sessions per day, decile, channel and stage.
     columns:

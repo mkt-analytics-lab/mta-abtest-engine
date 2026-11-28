@@ -10,4 +10,5 @@ sources:
       - name: propensity_scores
       - name: attribution_channels
       - name: attribution_states
+      - name: attribution_summary
       - name: monitoring_daily

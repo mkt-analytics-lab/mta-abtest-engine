@@ -5,6 +5,7 @@
 Uses the same 14-day journey window as the propensity model (ADR 0009) and only
 journeys whose label is fully observed. Outputs:
 - reports/attribution_states.csv: removal effect and credit per channel:stage.
+- reports/attribution_summary.csv: one row with the scale and period analysed.
 - reports/attribution_channels.csv: channel credit per model (benchmark contract):
   markov, classic heuristics and the GA4 last-click rules recomputed (ADR 0023).
 """
@@ -56,6 +57,7 @@ def build_paths(touchpoints: pd.DataFrame, cfg: ProjectConfig) -> pd.DataFrame:
         states=("state", tuple),
         channels=("channel_group", list),
         google_paid=("google_paid", list),
+        journey_start_ts=("session_start_ts", "min"),
     )
     labels = journeys.set_index("user_pseudo_id")[["converted", "revenue_usd"]]
     return paths.join(labels, how="inner").reset_index()
@@ -123,6 +125,25 @@ def channel_benchmark(paths: pd.DataFrame, markov: pd.DataFrame) -> pd.DataFrame
     return ChannelCreditSchema.validate(table, lazy=True)
 
 
+def attribution_summary(
+    paths: pd.DataFrame, p_conv: float, horizon_days: int
+) -> pd.DataFrame:
+    """One-row summary for the dashboard: scale and period of the analysis."""
+    starts = pd.to_datetime(paths["journey_start_ts"], utc=True)
+    return pd.DataFrame(
+        {
+            "journeys": [len(paths)],
+            "conversions": [int(paths["converted"].sum())],
+            "revenue_usd": [float(paths["revenue_usd"].sum())],
+            "markov_conversion_probability": [p_conv],
+            "horizon_days": [horizon_days],
+            "first_journey_start": [starts.min().date()],
+            "last_journey_start": [starts.max().date()],
+            "computed_at": [pd.Timestamp.now(tz="UTC").floor("s")],
+        }
+    )
+
+
 def run(cfg: ProjectConfig, settings: Settings) -> pd.DataFrame:
     from ..pipelines.propensity import trace_tags
     from ..training.registry import use_experiment
@@ -136,8 +157,12 @@ def run(cfg: ProjectConfig, settings: Settings) -> pd.DataFrame:
     a.report_dir.mkdir(parents=True, exist_ok=True)
     states_path = a.report_dir / "attribution_states.csv"
     channels_path = a.report_dir / "attribution_channels.csv"
+    summary_path = a.report_dir / "attribution_summary.csv"
     states.to_csv(states_path, index=False)
     benchmark.to_csv(channels_path, index=False)
+    attribution_summary(paths, p_conv, cfg.journey.horizon_days).to_csv(
+        summary_path, index=False
+    )
 
     import mlflow
 
@@ -164,6 +189,7 @@ def run(cfg: ProjectConfig, settings: Settings) -> pd.DataFrame:
         )
         mlflow.log_artifact(str(states_path))
         mlflow.log_artifact(str(channels_path))
+        mlflow.log_artifact(str(summary_path))
 
     pivot = (
         benchmark.pivot(index="channel", columns="model", values="conversions_credit")
