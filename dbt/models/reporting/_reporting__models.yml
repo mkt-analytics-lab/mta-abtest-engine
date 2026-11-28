@@ -32,8 +32,12 @@ models:
               arguments:
                 values: [ours, ga4_official, ga4_recomputed, heuristic]
   - name: rpt_journey_states
-    description: Markov states with channel, stage and role (closing / assist).
+    description: >
+      Markov states with channel, stage, role (closing / assist) and role_share
+      (state credit / channel credit; sums to 1 per channel).
     columns:
+      - name: role_share
+        data_tests: [not_null]
       - name: role
         data_tests:
           - accepted_values:
