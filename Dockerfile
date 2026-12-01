@@ -4,7 +4,7 @@
 # stage copies only the virtual environment -> smaller, safer image.
 
 # ---- uv binary (pinned version: reproducible builds) -----------------------
-FROM ghcr.io/astral-sh/uv:0.13.7 AS uv
+FROM ghcr.io/astral-sh/uv:0.13.11 AS uv
 
 # ---- builder ---------------------------------------------------------------
 FROM python:3.13-slim AS builder
