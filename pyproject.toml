@@ -63,7 +63,7 @@ monitoring = [
     # evidently 0.7.23 imports a pandas internal removed in pandas 3.1 (verified:
     # works with 3.0.x, fails with 3.1.1). Pin to 3.0.x - not <3 as the template
     # does - to keep the project on pandas 3. Remove once evidently is fixed.
-    "pandas>=3.0,<3.1",
+    "pandas>=3.0,<3.2",
 ]
 
 [tool.uv]
